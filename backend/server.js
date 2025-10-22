@@ -1,0 +1,59 @@
+// load environment variables from .env file
+// .env keeps info safe
+require('dotenv').config();
+
+//import packages
+const express = require('express');
+const session = require('express-session');
+const path = require('path');
+//db connection
+require('./db');
+
+//import routes
+const authRoutes = require('./routes/authRoutes');
+const sessionRoutes = require('./routes/sessionRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes'); //for html
+
+const app = express();
+app.use(express.json());
+app.use(express.static('/frontend/public')); //for html
+
+//session setup
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true
+}));
+
+//use routes
+app.use('/auth', authRoutes);
+app.use('/sessions', sessionRoutes);
+app.use('/dashboard', dashboardRoutes); //for html
+
+//api info route
+app.get('/info', (req, res) => {
+    res.json({
+        success: true,
+        message: 'Welcome to the Climbing Tracker API',
+        endpoints: {
+            auth: {
+                register: 'POST /auth/register',
+                login: 'POST /auth/login',
+                logout: 'GET /auth/logout'
+            },
+            sessions: {
+                add: 'POST /sessions',
+                viewAll: 'GET /sessions',
+                edit: 'PUT /sessions/:id',
+                delete: 'DELETE /sessions/:id'
+            },
+            dashboard: {
+                view: 'GET /dashboard'
+            }
+        },
+        note: 'All protected routes require authentication via session cookies.'
+    });
+});
+
+//start server
+app.listen(3000, () => console.log('Server running on port 3000'));

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ClimbSteady Dashboard</title>
+</head>
+<body>
+  <h1>Welcome to your Dashboard</h1>
+  <p>This is a placeholder for a future front-end interface.</p>
+  <button id="logoutBtn">Logout</button>
+
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      const res = await fetch("/logout");
+      alert(await res.text());
+      window.location.href = "/";
+    });
+  </script>
+</body>
+</html>
