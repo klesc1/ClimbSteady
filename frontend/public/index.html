@@ -21,36 +21,48 @@
   </form>
 
   <script>
-    //register user
+    // register user
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const res = await fetch("/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: document.getElementById("username").value,
-          email: document.getElementById("email").value,
-          password: document.getElementById("password").value
-        })
-      });
-      alert(await res.text());
+      try {
+        const res = await fetch("/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            username: document.getElementById("username").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+          })
+        });
+        const data = await res.json();
+        alert(data.message || data.error || JSON.stringify(data));
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
     });
 
-    //login user
+    // login user
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const res = await fetch("/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: document.getElementById("loginEmail").value,
-          password: document.getElementById("loginPassword").value
-        })
-      });
-      const text = await res.text();
-      alert(text);
-      if (text.includes("Logged in successfully")) {
-        window.location.href = "/dashboard";
+      try {
+        const res = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value
+          })
+        });
+        const data = await res.json();
+        alert(data.message || data.error || JSON.stringify(data));
+        if (data && data.success) {
+          // redirect to static dashboard page which will call the logout endpoint when used
+          window.location.href = "/dashboard.html";
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
       }
     });
   </script>

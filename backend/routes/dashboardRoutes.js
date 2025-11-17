@@ -1,9 +1,10 @@
 const express = require('express');
 const path = require('path');
 const isAuthenticated = require('../middleware/authMiddleware');
+const sql = require('../db'); 
 const router = express.Router();
 
-//welcome route
+// welcome route
 router.get('/', isAuthenticated, async (req, res) => {
     try {
         const request = new sql.Request();
@@ -26,8 +27,8 @@ router.get('/', isAuthenticated, async (req, res) => {
         const user = result.recordset[0];
 
         res.json({
-            success:true,
-            message: 'Welcome to your dashboard, ${user.username}!',
+            success: true,
+            message: `Welcome to your dashboard, ${user.username}!`,
             userId: req.session.userId,
             username: user.username
         });

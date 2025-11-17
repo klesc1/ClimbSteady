@@ -28,31 +28,33 @@ git clone https://github.com/klesc1/ClimbSteady.git
 cd backend
 npm install
 
-3. Set up .env file with session_secret.
+3. Create the database
 
-4. Run the server:
+- Open SQL Server Management Studio and create a database named `CLIMBDB`.
+- Run `backend/schema.sql` against that database to create the tables.
 
-node backend/server.js
+3. Configure environment variables
 
-(The server runs at http://localhost:3000)
+- Create a file `backend/.env` with session_secret.
 
-## API Routes:
+4. Start the server
 
-- POST /auth/register (Register a new user)
-- POST /auth/login (Login)
-- GET /auth/logout (Logout)
-- POST /sessions (Add a climbing session)
-- GET /sessions (View all sessions)
-- PUT /sessions/:id (Update a session)
-- DELETE /sessions/:id (Delete a session)
-- GET /dashboard (View user dashboard info)
+npm start
 
-(All routes return JSON data.)
+The server will serve the static frontend from `frontend/public/` on the port in `backend/.env` (default 3000).
 
-## Future Additions/Improvements:
+## API overview
 
-- Full frontend dashboard.
-- Integration with external climbing APIs.
+- POST `/auth/register` - register
+- POST `/auth/login` - login
+- GET `/auth/logout` - logout
+- POST `/sessions` - add a session (authenticated)
+- GET `/sessions` - list sessions (authenticated)
+- PUT `/sessions/:id` - edit a session (authenticated)
+- DELETE `/sessions/:id` - delete a session (authenticated)
+- GET `/dashboard` - dashboard JSON (authenticated)
+
+All API responses are JSON. The app uses `express-session` for auth, with a session cookie. When calling the API from the browser, `fetch` requests must include credentials (for example `credentials: 'same-origin'`) so cookies are sent.
 
 ---
 

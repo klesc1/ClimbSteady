@@ -1,34 +1,38 @@
 // load environment variables from .env file
 // .env keeps info safe
-require('dotenv').config();
+const path = require('path');
+// load environment variables from .env file located in the backend folder
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
-//import packages
+// import packages
 const express = require('express');
 const session = require('express-session');
-const path = require('path');
-//db connection
+// keep path defined above
+
+// db connection
 require('./db');
 
-//import routes
+// import routes
 const authRoutes = require('./routes/authRoutes');
 const sessionRoutes = require('./routes/sessionRoutes');
-const dashboardRoutes = require('./routes/dashboardRoutes'); //for html
+const dashboardRoutes = require('./routes/dashboardRoutes'); // for html
 
 const app = express();
 app.use(express.json());
-app.use(express.static('/frontend/public')); //for html
+app.use(express.static(path.join(__dirname, '..', 'frontend', 'public'))); // serve frontend files
 
-//session setup
+// session setup (single middleware), cookie options set for dev so the browser stores session cookie.
 app.use(session({
-    secret: process.env.SESSION_SECRET,
+    secret: process.env.SESSION_SECRET || 'dev-secret',
     resave: false,
-    saveUninitialized: true
+    saveUninitialized: true,
+    cookie: { maxAge: 24 * 60 * 60 * 1000, secure: false, sameSite: 'lax' }
 }));
 
-//use routes
+// use routes
 app.use('/auth', authRoutes);
 app.use('/sessions', sessionRoutes);
-app.use('/dashboard', dashboardRoutes); //for html
+app.use('/dashboard', dashboardRoutes); // for html
 
 //api info route
 app.get('/info', (req, res) => {
@@ -56,4 +60,5 @@ app.get('/info', (req, res) => {
 });
 
 //start server
-app.listen(3000, () => console.log('Server running on port 3000'));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

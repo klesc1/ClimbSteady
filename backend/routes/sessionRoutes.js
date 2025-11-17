@@ -3,10 +3,10 @@ const sql = require('../db');
 const isAuthenticated = require('../middleware/authMiddleware');
 const router = express.Router();
 
-//ADD session
+// ADD session
 router.post('/', isAuthenticated, async (req, res) => {const { session_date, location, route_grade, duration_minutes, notes } = req.body;
 
-    //make sure user is logged in
+    // make sure user is logged in
     if (!session_date || !location || !route_grade || !duration_minutes)
         return res.status(400).json({
             success:false,
@@ -42,7 +42,7 @@ router.post('/', isAuthenticated, async (req, res) => {const { session_date, loc
     }
 });
 
-//VIEW all sessions for logged in user
+// VIEW all sessions for logged in user
 router.get('/', isAuthenticated, async (req, res) => {
     try {
         const request = new sql.Request();
@@ -54,7 +54,7 @@ router.get('/', isAuthenticated, async (req, res) => {
             WHERE user_id=@user_id
             ORDER BY session_date DESC
         `);
-        //send sessions as json
+        // send sessions as json
         res.json({
             success:true,
             sessions:result.recordset
@@ -68,7 +68,7 @@ router.get('/', isAuthenticated, async (req, res) => {
     }
 });
 
-//EDIT session
+// EDIT session
 router.put('/:id', isAuthenticated, async (req, res) => {
     const sessionId = req.params.id;
     const { session_date, location, route_grade, duration_minutes,notes } = req.body;
@@ -109,7 +109,7 @@ router.put('/:id', isAuthenticated, async (req, res) => {
     }
 });
 
-//DELETE session
+// DELETE session
 router.delete('/:id', isAuthenticated, async (req, res) => {
     const sessionId = req.params.id;
 
